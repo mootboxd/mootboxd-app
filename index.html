@@ -6579,7 +6579,7 @@ input {
             onclick="closeSuggestionModal()"
             style="flex:1;"
           >
-            Annulla
+            Nascondi Modulo
           </button>
     
           <button
@@ -12560,23 +12560,6 @@ const result =
     titleInput.value = '';
     yearInput.value = '';
     genreInput.value = '';
-
-
-    /*
-     * Chiude il form.
-     */
-
-    const form =
-      document.getElementById(
-        'themeProposalForm'
-      );
-
-    if (form) {
-      form.style.display = 'none';
-    }
-
-
-    selectedThemeId = null;
 
 
     /*
