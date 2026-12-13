@@ -6579,7 +6579,7 @@ input {
             onclick="closeSuggestionModal()"
             style="flex:1;"
           >
-            Nascondi Modulo
+            Annulla
           </button>
     
           <button
@@ -6705,9 +6705,6 @@ input {
 
   <div>
     <h1>🎬 MOOTBOXD</h1>
-    <div class="sub">
-      L'app del club: progressi, voti, classifiche e tanto altro
-    </div>
   </div>
 
   <div style="
@@ -6761,6 +6758,34 @@ input {
       </svg>
     </button>
 
+  <button
+    type="button"
+    id="suggestionButton"
+    class="calendar-button"
+    onclick="openSuggestionModal()"
+    aria-label="Suggerimenti App"
+    title="Suggerimenti App"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.9-4.5A8.5 8.5 0 1 1 21 11.5Z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M8 11.5h8M8 15h5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>  
+
+    
    <button
   type="button"
   id="calendarButton"
@@ -6884,17 +6909,6 @@ input {
       onclick="showPage('library')"
     >
       Contenuti
-    </button>
-
-    <button
-      class="main-nav-item"
-      type="button"
-      onclick="
-        document.getElementById('mainNavMenu').classList.remove('open');
-        openSuggestionModal();
-      "
-    >
-      Suggerimenti App
     </button>
 
     
@@ -7325,7 +7339,7 @@ input {
         class="btn"
         onclick="closeThemeProposalForm()"
       >
-        Annulla
+        Nascondi Modulo
       </button>
 
     </div>
