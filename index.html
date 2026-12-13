@@ -6911,6 +6911,14 @@ input {
       Contenuti
     </button>
 
+    <button
+      class="main-nav-item"
+      data-page="statistics"
+      onclick="showPage('statistics')"
+    >
+      Statistiche
+    </button>
+
     
     <button
       class="main-nav-item"
@@ -7654,8 +7662,26 @@ input {
     
 <div id="homePage">
 
-  <div class="cards"><div class="card"><div class="muted">Film del club</div><div class="big" id="filmsN">—</div></div><div class="card"><div class="muted">Membri</div><div class="big" id="membersN">—</div></div><div class="card"><div class="muted">Progresso del club</div><div class="big" id="avg">—</div></div></div>
+<section
+      id="weeklyFilmPanel"
+      class="panel weekly-film-panel"
+    >
 
+      <div class="weekly-film-label">
+        Film della settimana
+      </div>
+
+      <div
+        id="weeklyFilm"
+        class="weekly-film"
+      >
+        <div class="empty">
+          —
+        </div>
+      </div>
+
+    </section>
+  
   <div
   class="panel"
   style="
@@ -7839,38 +7865,6 @@ input {
     <div id="missingFilms"></div>
   </div>
 
-
-  <div class="dashboard-main-grid">
-
-  <section class="panel">
-
-    <div style="
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      margin-bottom:18px;
-    ">
-
-      <button
-        type="button"
-        id="dashboardProgressTab"
-        class="btn primary"
-        onclick="switchDashboardMemberTab('progress')"
-      >
-        Progresso film
-      </button>
-
-      <button
-        type="button"
-        id="dashboardAttendanceTab"
-        class="btn"
-        onclick="switchDashboardMemberTab('attendance')"
-      >
-        Presenze
-      </button>
-
-    </div>
-
     <div id="dashboardProgressPanel">
 
       <div class="head">
@@ -7900,26 +7894,6 @@ input {
 
   </section>
 
-
-    <section
-      id="weeklyFilmPanel"
-      class="panel weekly-film-panel"
-    >
-
-      <div class="weekly-film-label">
-        Film della settimana
-      </div>
-
-      <div
-        id="weeklyFilm"
-        class="weekly-film"
-      >
-        <div class="empty">
-          —
-        </div>
-      </div>
-
-    </section>
 
   </div>
 
@@ -8166,6 +8140,39 @@ input {
   </section>
 
 </div>
+  
+
+<!-- =========================
+     PAGINA STATISTICHE
+     ========================= -->
+
+<div id="statisticsPage" style="display:none;">
+
+  <div class="cards">
+    <div class="card">
+      <div class="muted">Film del club</div>
+      <div class="big" id="filmsN">—</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Membri</div>
+      <div class="big" id="membersN">—</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Progresso del club</div>
+      <div class="big" id="avg">—</div>
+    </div>
+  </div>
+
+  <div class="dashboard-main-grid">
+
+    <!-- INCOLLA QUI IL BLOCCO PROGRESSO MEMBRI / PRESENZE
+         CHE HAI TAGLIATO AL PASSAGGIO 4 -->
+
+  </div>
+
+</div>  
 
 
 <!-- =========================
