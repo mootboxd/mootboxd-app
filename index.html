@@ -7869,6 +7869,29 @@ input {
 
     <div id="missingFilms"></div>
   </div>
+  
+
+    <div class="panel missing-panel" style="margin-bottom:18px;">
+
+    <div class="head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+
+      <h2 style="margin:0;">Ultimi contenuti</h2>
+
+      <button
+        type="button"
+        class="btn"
+        onclick="showPage('library')"
+      >
+        Vai ai Contenuti
+      </button>
+
+    </div>
+
+    <div id="homeLatestContent">
+      <div class="muted">Caricamento contenuti...</div>
+    </div>
+
+  </div>
 
 
   <section
@@ -14144,6 +14167,12 @@ function showPage(page) {
   }
     
     render();
+
+    if (!libraryContentsLoaded && getLibraryToken()) {
+      loadLibraryContent();
+    }
+
+    renderHomeLatestContent();
 
 }
 
@@ -24182,6 +24211,75 @@ async function removeRouletteHistoryEntry(riga) {
 
 let libraryContents = [];
 let libraryActiveCategory = 'Tutti';
+let libraryContentsLoaded = false;
+
+
+function renderHomeLatestContent() {
+
+  const container = document.getElementById('homeLatestContent');
+
+  if (!container) return;
+
+  const latest = [...libraryContents]
+    .sort(function(a, b) {
+      return new Date(b.submittedAt || 0) -
+             new Date(a.submittedAt || 0);
+    })
+    .slice(0, 4);
+
+  if (!latest.length) {
+    container.innerHTML =
+      '<div class="muted">Non ci sono ancora contenuti pubblicati.</div>';
+    return;
+  }
+
+  container.innerHTML = latest.map(function(item) {
+
+    const date = item.submittedAt
+      ? new Date(item.submittedAt)
+      : null;
+
+    const dateLabel =
+      date && !isNaN(date.getTime())
+        ? date.toLocaleDateString('it-IT')
+        : '';
+
+    return `
+      <div style="
+        padding:14px 0;
+        border-bottom:1px solid #2a2f3d;
+      ">
+
+        <div style="
+          color:#d9b36c;
+          font-size:11px;
+          font-weight:750;
+          text-transform:uppercase;
+          letter-spacing:.5px;
+        ">
+          ${esc(item.category || 'Contenuto')}
+        </div>
+
+        <div style="
+          font-size:16px;
+          font-weight:750;
+          margin-top:5px;
+          overflow-wrap:anywhere;
+        ">
+          ${esc(item.title || 'Senza titolo')}
+        </div>
+
+        <div class="muted" style="font-size:12px;margin-top:5px;">
+          Inserito da ${esc(item.authorName || 'Membro')}
+          ${dateLabel ? ' · ' + dateLabel : ''}
+        </div>
+
+      </div>
+    `;
+
+  }).join('');
+
+}
 
 document.getElementById('librarySearch').addEventListener('input', function() {
   renderLibraryContent();
@@ -24399,12 +24497,15 @@ async function loadLibraryContent() {
       [token]
     );
 
-    libraryContents = Array.isArray(result)
+        libraryContents = Array.isArray(result)
       ? result
       : [];
-  
+
+    libraryContentsLoaded = true;
+
     populateLibraryFilmSelects();
     renderLibraryContent();
+    renderHomeLatestContent();
 
   } catch (error) {
 
