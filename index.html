@@ -7865,38 +7865,6 @@ input {
     <div id="missingFilms"></div>
   </div>
 
-    <div id="dashboardProgressPanel">
-
-      <div class="head">
-        <h2>Progresso dei membri</h2>
-      </div>
-
-      <div id="members"></div>
-
-    </div>
-
-    <div
-      id="dashboardAttendancePanel"
-      style="display:none;"
-    >
-
-      <div class="head">
-        <h2>Presenze alle discussioni</h2>
-      </div>
-
-      <div id="attendanceStats">
-        <div class="muted">
-          Seleziona questa scheda per caricare le statistiche.
-        </div>
-      </div>
-      
-    </div>
-
-  </section>
-
-
-  </div>
-
 
   <section
     class="panel film-club-section"
@@ -8167,8 +8135,63 @@ input {
 
   <div class="dashboard-main-grid">
 
-    <!-- INCOLLA QUI IL BLOCCO PROGRESSO MEMBRI / PRESENZE
-         CHE HAI TAGLIATO AL PASSAGGIO 4 -->
+  <section class="panel">
+
+    <div style="
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    ">
+
+      <button
+        type="button"
+        id="dashboardProgressTab"
+        class="btn primary"
+        onclick="switchDashboardMemberTab('progress')"
+      >
+        Progresso film
+      </button>
+
+      <button
+        type="button"
+        id="dashboardAttendanceTab"
+        class="btn"
+        onclick="switchDashboardMemberTab('attendance')"
+      >
+        Presenze
+      </button>
+
+    </div>
+
+    <div id="dashboardProgressPanel">
+
+      <div class="head">
+        <h2>Progresso dei membri</h2>
+      </div>
+
+      <div id="members"></div>
+
+    </div>
+
+    <div
+      id="dashboardAttendancePanel"
+      style="display:none;"
+    >
+
+      <div class="head">
+        <h2>Presenze alle discussioni</h2>
+      </div>
+
+      <div id="attendanceStats">
+        <div class="muted">
+          Seleziona questa scheda per caricare le statistiche.
+        </div>
+      </div>
+      
+    </div>
+
+  </section>
 
   </div>
 
@@ -14059,6 +14082,9 @@ function showPage(page) {
  const libraryPage =
   document.getElementById('libraryPage'); 
 
+ const statisticsPage =
+  document.getElementById('statisticsPage'); 
+
   const adminPage =
     document.getElementById('adminPanel');
     
@@ -14087,6 +14113,10 @@ function showPage(page) {
 
   if (libraryPage) {
     libraryPage.style.display = 'none';
+  }
+
+  if (statisticsPage) {
+    statisticsPage.style.display = 'none';
   }
   
   if (adminPage) {
@@ -14187,6 +14217,20 @@ if (page === 'library') {
 
   loadLibraryContent();  
         
+}  
+
+/* =========================
+   STATISTICHE
+   ========================= */
+
+if (page === 'statistics') {
+
+  if (statisticsPage) {
+    statisticsPage.style.display = 'block';
+  }
+
+  render();
+
 }  
 
   /* =========================
