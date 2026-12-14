@@ -8250,21 +8250,75 @@ input {
     Presenze
   </button>
 
-  <div class="club-films-filter-field" style="
-    margin-left:auto;
-    width:140px;
-    flex:0 0 140px;
-  ">
+  <div id="dashboardYearFilterWrap" style="
+  position:relative;
+  margin-left:auto;
+  flex:0 0 auto;
+">
+
+  <button
+    type="button"
+    id="dashboardYearFilterButton"
+    class="proposals-filter-button"
+    style="
+      width:40px;
+      height:38px;
+      min-width:40px;
+      padding:0;
+    "
+    onclick="toggleDashboardYearPicker()"
+    aria-label="Filtra per anno"
+    title="Filtra per anno"
+    aria-expanded="false"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4 7h16M7 12h10M10 17h4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>
+
+  <div
+    id="dashboardYearPicker"
+    style="
+      display:none;
+      position:absolute;
+      top:44px;
+      right:0;
+      z-index:20;
+      width:150px;
+      padding:9px;
+      border:1px solid rgba(127,127,127,.20);
+      border-radius:9px;
+      background:var(--card);
+      box-shadow:0 6px 20px rgba(0,0,0,.25);
+    "
+  >
 
     <select
       id="dashboardYearFilter"
-      aria-label="Filtra per anno del club"
-      onchange="setDashboardYearFilter(this.value)"
+      aria-label="Anno del club"
+      onchange="
+        setDashboardYearFilter(this.value);
+        toggleDashboardYearPicker(false);
+      "
+      style="
+        width:100%;
+        box-sizing:border-box;
+        padding:8px;
+        border-radius:7px;
+      "
     >
       <option value="all">Tutti gli anni</option>
     </select>
 
   </div>
+
+</div>
 
 </div>
 
@@ -19627,6 +19681,34 @@ function setDashboardYearFilter(year) {
   ) {
     loadAttendanceStatistics();
   }
+
+}  
+
+function toggleDashboardYearPicker(forceState) {
+
+  const picker =
+    document.getElementById('dashboardYearPicker');
+
+  const button =
+    document.getElementById('dashboardYearFilterButton');
+
+  if (!picker || !button) return;
+
+  const isOpen =
+    picker.style.display !== 'none';
+
+  const shouldOpen =
+    typeof forceState === 'boolean'
+      ? forceState
+      : !isOpen;
+
+  picker.style.display =
+    shouldOpen ? 'block' : 'none';
+
+  button.setAttribute(
+    'aria-expanded',
+    String(shouldOpen)
+  );
 
 }  
 
