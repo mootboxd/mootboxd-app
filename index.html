@@ -6511,6 +6511,30 @@ input {
   }
 
 }
+
+/* HEADER — ADATTAMENTO SCHERMI MOLTO STRETTI */
+@media screen and (max-width: 380px) {
+
+  .top {
+    gap: 8px !important;
+  }
+
+  .header-actions {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 38px) !important;
+    column-gap: 5px !important;
+  }
+
+  .header-actions .main-nav-toggle {
+    width: 38px !important;
+  }
+
+  .header-actions .refresh-button,
+  .header-actions .notification-bell,
+  .header-actions .calendar-button {
+    width: 38px !important;
+  }
+
+}  
   
   
 </style>
