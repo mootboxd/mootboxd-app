@@ -8224,12 +8224,25 @@ input {
 
   <section class="panel">
 
-    <div style="
+        <div style="
       display:flex;
       gap:8px;
       flex-wrap:wrap;
+      align-items:center;
       margin-bottom:18px;
     ">
+
+      <label for="dashboardYearFilter">
+        Anno del club
+      </label>
+
+      <select
+        id="dashboardYearFilter"
+        class="btn"
+        onchange="setDashboardYearFilter(this.value)"
+      >
+        <option value="all">Tutti gli anni</option>
+      </select>
 
       <button
         type="button"
@@ -14536,6 +14549,48 @@ function render() {
   const filmsCount = D.films.length;
   const membersCount = D.members.length;
 
+    const dashboardYearFilter =
+    document.getElementById('dashboardYearFilter');
+
+  if (dashboardYearFilter) {
+
+    const availableYears = [
+      ...new Set(
+        D.films
+          .map(function(film) {
+            const timestamp =
+              getClubFilmDiscussionDate(film);
+
+            return timestamp === null
+              ? null
+              : new Date(timestamp).getFullYear();
+          })
+          .filter(Boolean)
+      )
+    ].sort(function(a, b) {
+      return b - a;
+    });
+
+    if (
+      dashboardSelectedYear !== 'all' &&
+      !availableYears.includes(Number(dashboardSelectedYear))
+    ) {
+      dashboardSelectedYear = 'all';
+    }
+
+    dashboardYearFilter.innerHTML = `
+      <option value="all">Tutti gli anni</option>
+      ${availableYears.map(function(year) {
+        return `
+          <option value="${year}">${year}</option>
+        `;
+      }).join('')}
+    `;
+
+    dashboardYearFilter.value = dashboardSelectedYear;
+
+  }
+
     const adminNavItem =
     document.getElementById("adminNavItem");
 
@@ -14904,19 +14959,39 @@ function render() {
 
   } else {
 
+        const dashboardProgressFilms =
+      dashboardSelectedYear === 'all'
+        ? D.films
+        : D.films.filter(function(film) {
+
+            const timestamp =
+              getClubFilmDiscussionDate(film);
+
+            return (
+              timestamp !== null &&
+              new Date(timestamp).getFullYear() ===
+                Number(dashboardSelectedYear)
+            );
+
+          });
+
+    const dashboardProgressFilmsCount =
+      dashboardProgressFilms.length;
+
+
     const rankedMembers =
       D.members.map(function(member) {
 
         const watchedCount =
-          D.films.filter(function(film) {
+          dashboardProgressFilms.filter(function(film) {
             return D.watched[
               member.id + "|" + film.id
             ];
           }).length;
 
         const percentage =
-          filmsCount
-            ? (watchedCount / filmsCount) * 100
+          dashboardProgressFilmsCount
+            ? (watchedCount / dashboardProgressFilmsCount) * 100
             : 0;
 
         return {
@@ -14926,7 +15001,6 @@ function render() {
         };
 
       });
-
 
     rankedMembers.sort(function(a, b) {
       return b.percentage - a.percentage;
@@ -14957,7 +15031,7 @@ function render() {
 
                <div class="stats">
                 ${watchedCount} ${watchedCount === 1 ? 'visto' : 'visti'} ·
-                ${filmsCount - watchedCount} ${filmsCount - watchedCount === 1 ? 'mancante' : 'mancanti'}
+                                ${dashboardProgressFilmsCount - watchedCount} ${dashboardProgressFilmsCount - watchedCount === 1 ? 'mancante' : 'mancanti'}
               </div>
 
               </div>
@@ -19531,6 +19605,26 @@ async function deleteCalendarEventUi(index) {
 let dashboardAttendanceRecords = null;
 let dashboardAttendancePromise = null;
 let dashboardAttendanceToken = null;
+let dashboardSelectedYear = 'all';
+
+
+function setDashboardYearFilter(year) {
+
+  dashboardSelectedYear = year || 'all';
+
+  render();
+
+  const attendancePanel =
+    document.getElementById('dashboardAttendancePanel');
+
+  if (
+    attendancePanel &&
+    attendancePanel.style.display !== 'none'
+  ) {
+    loadAttendanceStatistics();
+  }
+
+}  
 
 async function getDashboardAttendanceData() {
 
@@ -19659,8 +19753,21 @@ async function loadAttendanceStatistics() {
           };
 
         })
-        .filter(function(item) {
-          return item.timestamp !== null;
+                .filter(function(item) {
+
+          if (item.timestamp === null) {
+            return false;
+          }
+
+          if (dashboardSelectedYear === 'all') {
+            return true;
+          }
+
+          return (
+            new Date(item.timestamp).getFullYear() ===
+            Number(dashboardSelectedYear)
+          );
+
         });
 
     const memberStats =
