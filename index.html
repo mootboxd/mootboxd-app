@@ -6376,6 +6376,35 @@ input {
 #weeklyFilmPanel {
   margin-bottom: 18px !important;
 }  
+
+/* CONTENUTI — SISTEMAZIONE PULSANTI ADMIN DESKTOP */
+@media screen and (min-width: 601px) {
+
+  .library-content-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .library-content-actions > a {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+  }
+
+  .library-admin-actions {
+    display: flex !important;
+    gap: 6px !important;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .library-content-actions .library-like-button {
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+}  
   
 </style>
 </head>
@@ -24949,7 +24978,7 @@ const durationLabel = durationSeconds > 0
           ${dateLabel ? ' · ' + dateLabel : ''}
         </div>
 
-        <div style="
+       <div class="library-content-actions" style="
           display:flex;
           align-items:center;
           justify-content:space-between;
@@ -24974,7 +25003,7 @@ const durationLabel = durationSeconds > 0
           ${
             hasManagementAccess()
               ? `
-                <div style="display:flex; gap:8px;">
+                <div class="library-admin-actions" style="display:flex; gap:8px;">
                   <button
                     type="button"
                     class="btn"
@@ -24997,8 +25026,8 @@ const durationLabel = durationSeconds > 0
 
           <button
             type="button"
-            class="btn"
-            onclick="toggleLibraryLike('${esc(item.id)}')"
+            class="btn library-like-button"
+            onclick="toggleLibraryLike
           >
             ${item.likedByMe ? '♥' : '♡'}
             ${Number(item.likesCount || 0)}
