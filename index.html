@@ -7909,7 +7909,7 @@ input {
   </div>
 </div>
 
-  <div class="panel missing-panel" style="margin-bottom:18px;">
+  <div id="missingFilmsPanel" class="panel missing-panel" style="margin-bottom:18px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
       <div>
         <div class="missing-panel-title">
@@ -14650,6 +14650,14 @@ function render() {
       const missingCountLabel =
         document.getElementById("missingCountLabel");
 
+      const missingFilmsPanel =
+        document.getElementById("missingFilmsPanel");
+      
+      if (missingFilmsPanel) {
+        missingFilmsPanel.style.display =
+          myMissing === 0 ? "none" : "";
+      }
+      
 
       missingCountLabel.textContent =
         myMissing === 0
