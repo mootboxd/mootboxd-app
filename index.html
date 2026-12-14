@@ -8224,45 +8224,49 @@ input {
 
   <section class="panel">
 
-        <div style="
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      align-items:center;
-      margin-bottom:18px;
-    ">
+<div style="
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+">
 
-      <label for="dashboardYearFilter">
-        Anno del club
-      </label>
+  <button
+    type="button"
+    id="dashboardProgressTab"
+    class="btn primary"
+    onclick="switchDashboardMemberTab('progress')"
+  >
+    Progresso film
+  </button>
 
-      <select
-        id="dashboardYearFilter"
-        class="btn"
-        onchange="setDashboardYearFilter(this.value)"
-      >
-        <option value="all">Tutti gli anni</option>
-      </select>
+  <button
+    type="button"
+    id="dashboardAttendanceTab"
+    class="btn"
+    onclick="switchDashboardMemberTab('attendance')"
+  >
+    Presenze
+  </button>
 
-      <button
-        type="button"
-        id="dashboardProgressTab"
-        class="btn primary"
-        onclick="switchDashboardMemberTab('progress')"
-      >
-        Progresso film
-      </button>
+  <div class="club-films-filter-field" style="
+    margin-left:auto;
+    width:140px;
+    flex:0 0 140px;
+  ">
 
-      <button
-        type="button"
-        id="dashboardAttendanceTab"
-        class="btn"
-        onclick="switchDashboardMemberTab('attendance')"
-      >
-        Presenze
-      </button>
+    <select
+      id="dashboardYearFilter"
+      aria-label="Filtra per anno del club"
+      onchange="setDashboardYearFilter(this.value)"
+    >
+      <option value="all">Tutti gli anni</option>
+    </select>
 
-    </div>
+  </div>
+
+</div>
 
     <div id="dashboardProgressPanel">
 
