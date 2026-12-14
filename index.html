@@ -1147,7 +1147,7 @@ input {
 .header-actions {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(2, 42px);
+  grid-template-columns: minmax(0, 1fr) repeat(3, 42px);
   grid-template-rows: auto 38px;
   column-gap: 8px;
   row-gap: 12px;
@@ -1194,7 +1194,7 @@ input {
 }
 
 .header-actions .notification-bell {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 2;
 }
 
@@ -1202,6 +1202,16 @@ input {
   grid-column: 3;
   grid-row: 2;
 }
+
+.header-actions #suggestionButton {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.header-actions #calendarButton {
+  grid-column: 3;
+  grid-row: 2;
+}  
 
 .header-actions .refresh-button,
 .header-actions .notification-bell,  
