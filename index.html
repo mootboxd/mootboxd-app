@@ -6376,6 +6376,139 @@ input {
 #weeklyFilmPanel {
   margin-bottom: 18px !important;
 }  
+
+
+/* =========================================================
+   DESKTOP — LAYOUT FILM SETTIMANA E DASHBOARD STATISTICHE
+   ========================================================= */
+
+@media screen and (min-width: 1001px) {
+
+  /* FILM DELLA SETTIMANA: poster a sinistra, info a destra */
+
+  #weeklyFilm {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #weeklyFilm .weekly-film-mobile-layout {
+    display: grid !important;
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+    column-gap: 26px !important;
+    row-gap: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    align-items: start !important;
+  }
+
+  #weeklyFilm .weekly-film-info {
+    display: contents !important;
+  }
+
+  #weeklyFilm .weekly-film-poster-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 / 6 !important;
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+    height: 330px !important;
+    min-height: 330px !important;
+    max-height: 330px !important;
+    overflow: hidden !important;
+    border-radius: 9px !important;
+  }
+
+  #weeklyFilm .weekly-film-poster {
+    display: block !important;
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+    height: 330px !important;
+    min-height: 330px !important;
+    max-height: 330px !important;
+    object-fit: cover !important;
+    border-radius: 9px !important;
+  }
+
+  #weeklyFilm .weekly-film-title {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 30px !important;
+    line-height: 1.2 !important;
+  }
+
+  #weeklyFilm .weekly-film-year {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    margin: 5px 0 0 0 !important;
+    font-size: 17px !important;
+  }
+
+  #weeklyFilm .weekly-film-details {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin: 14px 0 0 0 !important;
+  }
+
+  #weeklyFilm .weekly-film-detail {
+    padding: 6px 9px !important;
+    font-size: 13px !important;
+  }
+
+  #weeklyFilm .weekly-film-trailer {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    justify-self: start !important;
+    margin-top: 14px !important;
+  }
+
+  #weeklyFilm .weekly-film-date {
+    grid-column: 2 !important;
+    grid-row: 5 !important;
+    width: 100% !important;
+    margin: 14px 0 0 0 !important;
+    padding-top: 12px !important;
+    font-size: 13px !important;
+  }
+
+  #weeklyFilm .weekly-film-synopsis {
+    grid-column: 1 / -1 !important;
+    grid-row: 6 !important;
+    width: 100% !important;
+    margin: 22px 0 0 0 !important;
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Caso in cui il film non abbia un poster */
+
+  #weeklyFilm .weekly-film-mobile-layout > .weekly-film-poster {
+    grid-column: 1 !important;
+    grid-row: 1 / 6 !important;
+  }
+
+
+  /* STATISTICHE: dashboard a tutta larghezza */
+
+  #statisticsPage .dashboard-main-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+  }
+
+  #statisticsPage .dashboard-main-grid > section {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+}
+  
   
 </style>
 </head>
