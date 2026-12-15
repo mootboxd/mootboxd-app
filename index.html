@@ -13525,9 +13525,14 @@ if (adminToken) {
 
     updateProfile();
 
-    render();
+        render();
 
     finishStartup();
+
+    // Carica automaticamente i nuovi contenuti della Home
+    if (!libraryContentsLoaded && getLibraryToken()) {
+      loadLibraryContent();
+    }
 
     console.log(
       "[STARTUP] Home visibile:",
