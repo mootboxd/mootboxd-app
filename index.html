@@ -7100,7 +7100,6 @@ input {
       class="main-nav-item"
       data-page="awards"
       onclick="showPage('awards')"
-      style="display:none;"
     >
       MOOTBOXD Awards
     </button>
@@ -14519,12 +14518,7 @@ if (page === 'statistics') {
      ========================= */
 
   if (page === 'awards') {
-    if (!adminSession) {
-      alert('Pagina temporaneamente non disponibile.');
-      showPage('home');
-      return;
-    }
-  
+    
     if (awardsPage) {
       awardsPage.style.display = 'block';
     }
