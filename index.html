@@ -14620,6 +14620,7 @@ if (page === 'statistics') {
     renderAdminMembers();
     renderAdminFilms();
     renderAdminThemes();
+    loadWatchedStatsAdminUi();
     loadAwardsAdminUi();
     loadSiteSuggestionsAdmin();
     loadRatingProposalsAdminUi();
@@ -16667,6 +16668,358 @@ async function addF() {
     setSaving(false);
   }
 }
+
+/* =========================================================
+   STATISTICHE VISIONI — ADMIN
+   ========================================================= */
+
+let watchedAdminSelectedMemberId = '';
+
+function getWatchedStatusLabel(status) {
+  const labels = {
+    in_tempo: 'Visto in tempo',
+    recuperato: 'Recuperato successivamente',
+    non_visto: 'Non ancora visto',
+    data_da_verificare: 'Data da verificare',
+    non_ancora_dovuto: 'Non ancora dovuto',
+    non_classificabile: 'Non classificabile'
+  };
+
+  return labels[status] || status || '—';
+}
+
+
+function formatWatchedDate(value) {
+  if (!value) return '—';
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+  if (match) {
+    return match[3] + '/' + match[2] + '/' + match[1];
+  }
+
+  return String(value);
+}
+
+
+async function loadWatchedStatsAdminUi() {
+
+  const container =
+    document.getElementById('watchedStatsMembers');
+
+  const yearSelect =
+    document.getElementById('watchedStatsYear');
+
+  if (!container || !yearSelect) return;
+
+  // Popola il filtro con gli anni presenti nei film.
+  const currentYear = yearSelect.value || 'all';
+
+  const years = [...new Set(
+    (D && D.films ? D.films : [])
+      .map(function(film) {
+        return String(film.year || '').trim();
+      })
+      .filter(Boolean)
+  )].sort(function(a, b) {
+    return Number(b) - Number(a);
+  });
+
+  yearSelect.innerHTML =
+    '<option value="all">Tutti gli anni</option>' +
+    years.map(function(year) {
+      return '<option value="' + esc(year) + '">' +
+        esc(year) +
+        '</option>';
+    }).join('');
+
+  yearSelect.value =
+    years.includes(currentYear) || currentYear === 'all'
+      ? currentYear
+      : 'all';
+
+  container.innerHTML =
+    '<p class="muted">Caricamento statistiche...</p>';
+
+  try {
+
+    const data = await api(
+      'getWatchedStatsAdmin',
+      [
+        getManagementToken(),
+        yearSelect.value
+      ]
+    );
+
+    if (!data || !Array.isArray(data.members)) {
+      throw new Error('Dati delle statistiche non validi.');
+    }
+
+    if (!data.members.length) {
+      container.innerHTML =
+        '<p class="muted">Nessun membro disponibile.</p>';
+      return;
+    }
+
+    container.innerHTML = data.members.map(function(member) {
+
+      return `
+        <div
+          onclick="openWatchedMemberDetails('${esc(member.memberId)}')"
+          style="
+            background:#222837;
+            border:1px solid #394154;
+            border-radius:11px;
+            padding:13px;
+            cursor:pointer;
+          "
+        >
+          <div style="
+            font-weight:750;
+            font-size:16px;
+            margin-bottom:10px;
+          ">
+            ${esc(member.name)}
+          </div>
+
+          <div style="
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:7px;
+            font-size:13px;
+          ">
+            <div>
+              <span style="color:#7ed6a5;">●</span>
+              In tempo:
+              <strong>${member.inTempo}</strong>
+            </div>
+
+            <div>
+              <span style="color:#e6b96b;">●</span>
+              Recuperati:
+              <strong>${member.recuperati}</strong>
+            </div>
+
+            <div>
+              <span style="color:#e58b8b;">●</span>
+              Non visti:
+              <strong>${member.nonVisti}</strong>
+            </div>
+
+            <div>
+              <span style="color:#aab3c5;">●</span>
+              Da verificare:
+              <strong>${member.dateDaVerificare}</strong>
+            </div>
+          </div>
+
+          <div style="
+            margin-top:10px;
+            font-size:12px;
+            color:#aab3c5;
+          ">
+            ${member.nonAncoraDovuti} non ancora dovuti
+            · ${member.nonClassificabili} non classificabili
+          </div>
+
+          <div style="
+            margin-top:9px;
+            font-size:12px;
+            color:#9daed0;
+          ">
+            Apri dettaglio →
+          </div>
+        </div>
+      `;
+
+    }).join('');
+
+  } catch (error) {
+
+    container.innerHTML =
+      '<p style="color:#e58b8b;">' +
+      'Errore nel caricamento: ' +
+      esc(error.message) +
+      '</p>';
+
+  }
+}
+
+
+async function openWatchedMemberDetails(memberId) {
+
+  const details =
+    document.getElementById('watchedStatsDetails');
+
+  if (!details) return;
+
+  watchedAdminSelectedMemberId = memberId;
+
+  details.style.display = 'block';
+  details.innerHTML =
+    '<p class="muted">Caricamento dettaglio...</p>';
+
+  try {
+
+    const year =
+      document.getElementById('watchedStatsYear').value || 'all';
+
+    const data = await api(
+      'getWatchedDetailsAdmin',
+      [
+        memberId,
+        year,
+        getManagementToken()
+      ]
+    );
+
+    if (!data || !Array.isArray(data.films)) {
+      throw new Error('Dati dei film non validi.');
+    }
+
+    details.innerHTML = `
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-bottom:14px;
+      ">
+        <h3 style="margin:0;">
+          ${esc(data.member.name)}
+        </h3>
+
+        <button
+          class="btn"
+          onclick="
+            document.getElementById('watchedStatsDetails').style.display='none';
+            watchedAdminSelectedMemberId='';
+          "
+        >
+          Chiudi
+        </button>
+      </div>
+
+      <p class="muted" style="font-size:12px;">
+        Puoi inserire o correggere la data di visione.
+        Lasciare il campo vuoto cancella la data registrata.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table style="
+          width:100%;
+          border-collapse:collapse;
+          font-size:13px;
+        ">
+          <thead>
+            <tr style="text-align:left;">
+              <th style="padding:9px 5px;">Film</th>
+              <th style="padding:9px 5px;">Discussione</th>
+              <th style="padding:9px 5px;">Data visione</th>
+              <th style="padding:9px 5px;">Classificazione</th>
+              <th style="padding:9px 5px;">Salva</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${data.films.map(function(film, index) {
+
+              return `
+                <tr style="border-top:1px solid #394154;">
+                  <td style="padding:10px 5px;">
+                    <strong>${esc(film.title)}</strong>
+                    <div class="muted" style="font-size:11px;">
+                      ${esc(film.year)}
+                    </div>
+                  </td>
+
+                  <td style="padding:10px 5px;">
+                    ${esc(film.dataDiscussione || '—')}
+                  </td>
+
+                  <td style="padding:10px 5px;min-width:145px;">
+                    <input
+                      type="date"
+                      id="watchedAdminDate${index}"
+                      value="${esc(film.watchedAt || '')}"
+                      style="width:100%;min-width:135px;"
+                    >
+                    <div class="muted" style="font-size:10px;margin-top:3px;">
+                      ${film.source === 'manual' ? 'Inserita manualmente' : film.source === 'automatic' ? 'Registrata automaticamente' : 'Nessuna data'}
+                    </div>
+                  </td>
+
+                  <td style="padding:10px 5px;">
+                    ${esc(getWatchedStatusLabel(film.status))}
+                  </td>
+
+                  <td style="padding:10px 5px;">
+                    <button
+                      class="btn"
+                      onclick="
+                        saveWatchedDateAdminUi(
+                          '${esc(memberId)}',
+                          '${esc(film.filmId)}',
+                          'watchedAdminDate${index}'
+                        )
+                      "
+                    >
+                      Salva
+                    </button>
+                  </td>
+                </tr>
+              `;
+
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+  } catch (error) {
+
+    details.innerHTML =
+      '<p style="color:#e58b8b;">' +
+      'Errore: ' + esc(error.message) +
+      '</p>';
+
+  }
+}
+
+
+async function saveWatchedDateAdminUi(memberId, filmId, inputId) {
+
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  const date = input.value;
+
+  try {
+
+    await api(
+      'setWatchedDateAdmin',
+      [
+        memberId,
+        filmId,
+        date,
+        getManagementToken()
+      ]
+    );
+
+    await loadWatchedStatsAdminUi();
+
+    await openWatchedMemberDetails(memberId);
+
+    alert('Data di visione aggiornata.');
+
+  } catch (error) {
+
+    alert('Errore: ' + error.message);
+
+  }
+}  
 
 
 /* =========================
