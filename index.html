@@ -16876,6 +16876,7 @@ async function loadWatchedStatsAdminUi() {
 }
 
 
+
 async function openWatchedMemberDetails(memberId) {
 
   const details =
@@ -16932,8 +16933,9 @@ async function openWatchedMemberDetails(memberId) {
       </div>
 
       <p class="muted" style="font-size:12px;">
-        Puoi inserire o correggere la data di visione.
-        Lasciare il campo vuoto cancella la data registrata.
+        Puoi inserire o correggere più date di visione.
+        Lasciare vuoto il campo cancella la data registrata.
+        Al termine premi Salva tutto.
       </p>
 
       <div style="overflow-x:auto;">
@@ -16948,12 +16950,13 @@ async function openWatchedMemberDetails(memberId) {
               <th style="padding:9px 5px;">Discussione</th>
               <th style="padding:9px 5px;">Data visione</th>
               <th style="padding:9px 5px;">Classificazione</th>
-              <th style="padding:9px 5px;">Salva</th>
             </tr>
           </thead>
 
           <tbody>
             ${data.films.map(function(film, index) {
+
+              const watchedDate = film.watchedAt || '';
 
               return `
                 <tr style="border-top:1px solid #394154;">
@@ -16972,7 +16975,9 @@ async function openWatchedMemberDetails(memberId) {
                     <input
                       type="date"
                       id="watchedAdminDate${index}"
-                      value="${esc(film.watchedAt || '')}"
+                      data-film-id="${esc(film.filmId)}"
+                      data-original-date="${esc(watchedDate)}"
+                      value="${esc(watchedDate)}"
                       style="width:100%;min-width:135px;"
                     >
                     <div class="muted" style="font-size:10px;margin-top:3px;">
@@ -16983,27 +16988,27 @@ async function openWatchedMemberDetails(memberId) {
                   <td style="padding:10px 5px;">
                     ${esc(getWatchedStatusLabel(film.status))}
                   </td>
-
-                  <td style="padding:10px 5px;">
-                    <button
-                      class="btn"
-                      onclick="
-                        saveWatchedDateAdminUi(
-                          '${esc(memberId)}',
-                          '${esc(film.filmId)}',
-                          'watchedAdminDate${index}'
-                        )
-                      "
-                    >
-                      Salva
-                    </button>
-                  </td>
                 </tr>
               `;
 
             }).join('')}
           </tbody>
         </table>
+      </div>
+
+      <div style="
+        display:flex;
+        justify-content:flex-end;
+        margin-top:16px;
+      ">
+        <button
+          class="btn primary"
+          id="watchedAdminSaveAllButton"
+          type="button"
+          onclick="saveAllWatchedDatesAdminUi()"
+        >
+          Salva tutto
+        </button>
       </div>
     `;
 
@@ -17018,22 +17023,54 @@ async function openWatchedMemberDetails(memberId) {
 }
 
 
-async function saveWatchedDateAdminUi(memberId, filmId, inputId) {
 
-  const input = document.getElementById(inputId);
 
-  if (!input) return;
+async function saveAllWatchedDatesAdminUi() {
 
-  const date = input.value;
+  const memberId = watchedAdminSelectedMemberId;
+
+  if (!memberId) return;
+
+  const details =
+    document.getElementById('watchedStatsDetails');
+
+  const button =
+    document.getElementById('watchedAdminSaveAllButton');
+
+  if (!details || !button) return;
+
+  const inputs = Array.from(
+    details.querySelectorAll(
+      'input[id^="watchedAdminDate"]'
+    )
+  );
+
+  const changes = inputs
+    .filter(function(input) {
+      return input.value !== input.dataset.originalDate;
+    })
+    .map(function(input) {
+      return {
+        filmId: input.dataset.filmId,
+        date: input.value
+      };
+    });
+
+  if (changes.length === 0) {
+    alert('Non ci sono date da salvare.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Salvataggio...';
 
   try {
 
-    await api(
-      'setWatchedDateAdmin',
+    const result = await api(
+      'setWatchedDatesAdmin',
       [
         memberId,
-        filmId,
-        date,
+        changes,
         getManagementToken()
       ]
     );
@@ -17042,14 +17079,20 @@ async function saveWatchedDateAdminUi(memberId, filmId, inputId) {
 
     await openWatchedMemberDetails(memberId);
 
-    alert('Data di visione aggiornata.');
+    alert(
+      'Salvataggio completato. Date aggiornate: ' +
+      result.saved
+    );
 
   } catch (error) {
 
-    alert('Errore: ' + error.message);
+    alert('Errore durante il salvataggio: ' + error.message);
+
+    button.disabled = false;
+    button.textContent = 'Salva tutto';
 
   }
-}  
+}
 
 
 /* =========================
