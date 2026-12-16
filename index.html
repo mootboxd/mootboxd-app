@@ -26368,13 +26368,16 @@ function toggleLibraryLike(contentId) {
       <input
         id="quickRatingScore"
         class="rating-proposal-input"
-        type="text"
+        type="number"
+        min="0"
+        max="10"
+        step="0.25"
         inputmode="decimal"
-        placeholder="Es. 8, 8,5, 8+ oppure 8-"
+        placeholder="Da 0 a 10"
         style="width:100%;margin-top:10px;"
       >
-
-      <div class="rating-stepper" style="margin-top:10px;">
+      
+<div class="rating-stepper" style="margin-top:10px;">
   <button
     class="btn"
     type="button"
