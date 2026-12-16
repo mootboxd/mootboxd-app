@@ -9978,7 +9978,7 @@ function showRatingChangeInput(filmId, score) {
         class="rating-proposal-input"
         type="text"
         inputmode="decimal"
-        value="${esc(score)}"
+        value="${esc(formatRatingDisplay(score))}"
         placeholder="Dai un voto da 0 a 10"
       >
       
@@ -10155,7 +10155,7 @@ async function loadRatingProposalMemberUi(filmId) {
           class="rating-proposal-input"
           type="text"
           inputmode="decimal"
-          value="${esc(String(currentScore).replace('.', ','))}"
+          value="${esc(currentScore === '' ? '' : formatRatingDisplay(currentScore))}"
           placeholder="Dai un voto da 0 a 10"
         >
 
@@ -21435,6 +21435,59 @@ function getSafeYoutubeTrailerUrl(value) {
 }  
 
   
+
+function parseRatingDisplayValue(value) {
+  const text = String(value == null ? '' : value)
+    .trim()
+    .replace(',', '.');
+
+  const symbolMatch = text.match(/^(\d{1,2})([+-])$/);
+
+  if (symbolMatch) {
+    const base = Number(symbolMatch[1]);
+    const result = symbolMatch[2] === '+'
+      ? base + 0.25
+      : base - 0.25;
+
+    return base >= 0 && base <= 10 && result >= 0 && result <= 10
+      ? result
+      : null;
+  }
+
+  if (!/^(10|[0-9])(\.25|\.5|\.75)?$/.test(text)) {
+    return null;
+  }
+
+  const number = Number(text);
+
+  return number >= 0 && number <= 10
+    ? number
+    : null;
+}
+
+
+function formatRatingDisplay(score) {
+  const value = Number(score);
+
+  if (!Number.isFinite(value)) return '';
+
+  const fraction = Math.round((value % 1) * 100);
+
+  if (fraction === 25) {
+    return Math.floor(value) + '+';
+  }
+
+  if (fraction === 75) {
+    return Math.ceil(value) + '-';
+  }
+
+  return value.toLocaleString('it-IT', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+  
+  
 /* =========================================
    PROPOSTE VOTO — MEMBRO
    ========================================= */
@@ -21507,7 +21560,7 @@ async function loadRatingProposalMemberUi(filmId) {
           color:#d9b36c;
           margin-bottom:8px;
         ">
-          ${esc(String(officialScore).replace('.', ','))}
+          ${esc(formatRatingDisplay(officialScore))}
         </div>
 
         ${
@@ -21556,7 +21609,7 @@ async function loadRatingProposalMemberUi(filmId) {
           color:#d9b36c;
           margin-top:5px;
         ">
-          ${esc(String(proposal.proposedScore).replace('.', ','))}
+          ${esc(formatRatingDisplay(proposal.proposedScore))}
         </div>
       `;
       return;
@@ -21666,19 +21719,18 @@ function adjustRatingProposal(delta) {
 
   if (!input) return;
 
-  const current = input.value.trim().replace(',', '.');
-  let score = current === '' ? 0 : Number(current);
+  let score = parseRatingDisplayValue(input.value);
 
-  if (!Number.isFinite(score)) score = 0;
+  if (score === null) score = 0;
 
-  score = Math.round((score + delta) * 2) / 2;
+  score = Math.round((score + delta) * 100) / 100;
   score = Math.max(0, Math.min(10, score));
 
-  input.value = String(score).replace('.', ',');
+  input.value = formatRatingDisplay(score);
 
   input.focus();
-}  
-
+}
+  
 
 async function submitRatingProposalMemberUi(filmId) {
   const input = document.getElementById('ratingProposalScore');
@@ -21686,21 +21738,15 @@ async function submitRatingProposalMemberUi(filmId) {
 
   if (!input || !message) return;
 
-  const score = input.value.trim().replace(',', '.');
-  const numericScore = Number(score);
-  
-  if (
-    score === '' ||
-    !Number.isFinite(numericScore) ||
-    numericScore < 0 ||
-    numericScore > 10 ||
-    !/^(10|[0-9])(\.5)?$/.test(score)
-  ) {
-    message.textContent =
-      'Inserisci un voto intero da 0 a 10, sono ammessi anche i mezzi voti (es. 7,5).';
-    message.style.color = '#e88';
-    return;
-  }
+  const score = input.value.trim();
+const numericScore = parseRatingDisplayValue(score);
+
+if (numericScore === null) {
+  message.textContent =
+    'Inserisci un voto da 0 a 10: intero, mezzo voto oppure con + o - (es. 7,5 oppure 7+).';
+  message.style.color = '#e88';
+  return;
+}
 
   const token = getMemberToken();
 
@@ -21726,7 +21772,7 @@ async function submitRatingProposalMemberUi(filmId) {
   try {
     const result = await api(
       'submitRatingProposal',
-      [filmId, score, token]
+      [filmId, numericScore, token]
     );
 
     const box = document.getElementById('filmRatingProposal');
@@ -21748,7 +21794,7 @@ async function submitRatingProposalMemberUi(filmId) {
         color:#d9b36c;
         margin-bottom:8px;
       ">
-        ${esc(String(result.proposedScore).replace('.', ','))}
+        ${esc(formatRatingDisplay(result.proposedScore))}
       </div>
 
       <div class="muted" role="status">
@@ -21837,10 +21883,7 @@ function openFilmRatings(filmId) {
       ? names.map(function(name) {
 
           const voto =
-            Number(voti[name]).toLocaleString('it-IT', {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1
-            });
+           formatRatingDisplay(voti[name]);
 
           return `
             <div class="film-rating-row">
