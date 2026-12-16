@@ -18783,6 +18783,23 @@ function openQuickRatingModal(filmId) {
   document.getElementById('quickRatingModal').classList.add('open');
 }
 
+function adjustQuickRatingProposal(delta) {
+  const input = document.getElementById('quickRatingScore');
+
+  if (!input) return;
+
+  let score = parseRatingDisplayValue(input.value);
+
+  if (score === null) score = 0;
+
+  score = Math.round((score + delta) * 100) / 100;
+  score = Math.max(0, Math.min(10, score));
+
+  input.value = formatRatingDisplay(score);
+
+  input.focus();
+}  
+
 function closeQuickRatingModal(event) {
 
   if (
@@ -18809,17 +18826,11 @@ async function submitQuickRatingProposal() {
   );
 
   const score = input.value.trim();
-  const numericScore = Number(score.replace(',', '.'));
+  const numericScore = parseRatingDisplayValue(score);
 
-  if (
-    score === '' ||
-    !Number.isFinite(numericScore) ||
-    numericScore < 0 ||
-    numericScore > 10 ||
-    !Number.isInteger(numericScore * 2)
-  ) {
+  if (numericScore === null) {
     message.textContent =
-      'Inserisci un voto da 0 a 10, sono ammessi anche i più, i meno e i mezzi voti.';
+      'Inserisci un voto da 0 a 10: intero, mezzo voto oppure con + o - (es. 7,5 oppure 7+).';
     message.style.color = '#e88';
     return;
   }
@@ -18832,11 +18843,11 @@ async function submitQuickRatingProposal() {
     return;
   }
 
- if (button.disabled) return;
+  if (button.disabled) return;
 
   button.disabled = true;
   button.textContent = 'Invio...';
-  
+
   message.style.color = '';
   message.textContent = 'Invio della proposta in corso...';
 
@@ -18844,7 +18855,7 @@ async function submitQuickRatingProposal() {
 
     const result = await api(
       'submitRatingProposal',
-      [quickRatingFilmId, score, token]
+      [quickRatingFilmId, numericScore, token]
     );
 
     message.style.color = '';
@@ -18867,9 +18878,8 @@ async function submitQuickRatingProposal() {
 
     button.disabled = false;
     button.textContent = 'Riprova';
-
   }
-}  
+}
 
 async function toggleAdminFilm(memberId, filmId) {
 
@@ -26358,15 +26368,34 @@ function toggleLibraryLike(contentId) {
       <input
         id="quickRatingScore"
         class="rating-proposal-input"
-        type="number"
-        min="0"
-        max="10"
-        step="0.5"
+        type="text"
         inputmode="decimal"
-        placeholder="Da 0 a 10"
+        placeholder="Es. 8, 8,5, 8+ oppure 8-"
         style="width:100%;margin-top:10px;"
       >
 
+      <div class="rating-stepper" style="margin-top:10px;">
+  <button
+    class="btn"
+    type="button"
+    onclick="adjustQuickRatingProposal(-0.25)"
+    aria-label="Diminuisci voto"
+  >
+    −
+  </button>
+
+  <span class="rating-stepper-value">0,25</span>
+
+  <button
+    class="btn"
+    type="button"
+    onclick="adjustQuickRatingProposal(0.25)"
+    aria-label="Aumenta voto"
+  >
+    +
+  </button>
+</div>
+      
       <button
         class="btn primary"
         type="button"
