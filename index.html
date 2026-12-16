@@ -6573,6 +6573,46 @@ input {
   }
 
 }  
+
+/* QUICK RATING MODAL — FRECCE INTEGRATE */
+
+#quickRatingModal .quick-rating-input-wrap {
+  position: relative;
+  width: 100%;
+  margin-top: 10px;
+}
+
+#quickRatingModal #quickRatingScore {
+  width: 100%;
+  height: 44px;
+  padding: 6px 38px 6px 12px;
+  box-sizing: border-box;
+}
+
+#quickRatingModal .quick-rating-arrows {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#quickRatingModal .quick-rating-arrows button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 5px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+#quickRatingModal .quick-rating-arrows button:hover {
+  opacity: 1;
+}  
   
   
 </style>
@@ -26365,39 +26405,29 @@ function toggleLibraryLike(contentId) {
         Che voto dai a questo film?
       </label>
 
-      <input
-        id="quickRatingScore"
-        class="rating-proposal-input"
-        type="number"
-        min="0"
-        max="10"
-        step="0.25"
-        inputmode="decimal"
-        placeholder="Da 0 a 10"
-        style="width:100%;margin-top:10px;"
-      >
+      <div class="quick-rating-input-wrap">
+        <input
+          id="quickRatingScore"
+          class="rating-proposal-input"
+          type="text"
+          inputmode="decimal"
+          placeholder="Da 0 a 10"
+        >
       
-<div class="rating-stepper" style="margin-top:10px;">
-  <button
-    class="btn"
-    type="button"
-    onclick="adjustQuickRatingProposal(-0.25)"
-    aria-label="Diminuisci voto"
-  >
-    −
-  </button>
-
-  <span class="rating-stepper-value">0,25</span>
-
-  <button
-    class="btn"
-    type="button"
-    onclick="adjustQuickRatingProposal(0.25)"
-    aria-label="Aumenta voto"
-  >
-    +
-  </button>
-</div>
+        <div class="quick-rating-arrows">
+          <button
+            type="button"
+            onclick="adjustQuickRatingProposal(0.25)"
+            aria-label="Aumenta voto"
+          >▲</button>
+      
+          <button
+            type="button"
+            onclick="adjustQuickRatingProposal(-0.25)"
+            aria-label="Diminuisci voto"
+          >▼</button>
+        </div>
+      </div>
       
       <button
         class="btn primary"
