@@ -9986,18 +9986,18 @@ function showRatingChangeInput(filmId, score) {
         <button
           class="btn"
           type="button"
-          onclick="adjustRatingProposal(-0.5)"
+          onclick="adjustRatingProposal(-0.25)"
           aria-label="Diminuisci voto"
         >
           −
         </button>
       
-        <span class="rating-stepper-value">0,5</span>
+        <span class="rating-stepper-value">0,25</span>
       
         <button
           class="btn"
           type="button"
-          onclick="adjustRatingProposal(0.5)"
+          onclick="adjustRatingProposal(0.25)"
           aria-label="Aumenta voto"
         >
           +
@@ -10162,10 +10162,10 @@ async function loadRatingProposalMemberUi(filmId) {
         <button
         class="btn"
         type="button"
-        onclick="insertHalfVote()"
+        onclick="insertQuarterVote()"
         style="min-width:55px;"
       >
-        + 0,5
+        + 0,25
       </button>
 
         <button
@@ -21644,18 +21644,18 @@ async function loadRatingProposalMemberUi(filmId) {
           <button
             class="btn"
             type="button"
-            onclick="adjustRatingProposal(-0.5)"
+            onclick="adjustRatingProposal(-0.25)"
             aria-label="Diminuisci voto"
           >
             −
           </button>
         
-          <span class="rating-stepper-value">0,5</span>
+          <span class="rating-stepper-value">0,25</span>
         
           <button
             class="btn"
             type="button"
-            onclick="adjustRatingProposal(0.5)"
+            onclick="adjustRatingProposal(0.25)"
             aria-label="Aumenta voto"
           >
             +
@@ -21688,7 +21688,7 @@ async function loadRatingProposalMemberUi(filmId) {
   }
 }
 
-  function insertHalfVote() {
+  function insertQuarterVote() {
   const input = document.getElementById('ratingProposalScore');
 
   if (!input) return;
@@ -21699,14 +21699,14 @@ async function loadRatingProposalMemberUi(filmId) {
   const value = input.value;
 
   input.value =
-    value.slice(0, start) + ',5' + value.slice(end);
+    value.slice(0, start) + ',25' + value.slice(end);
 
   input.focus();
 
-  const position = start + 2;
+  const position = start + 3;
   input.setSelectionRange(position, position);
 }
-
+  
 
 function adjustRatingProposal(delta) {
   const input = document.getElementById('ratingProposalScore');
