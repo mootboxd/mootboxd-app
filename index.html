@@ -10232,7 +10232,7 @@ async function loadRatingProposalsAdminUi() {
       const proposalId = esc(String(proposal.id));
       const memberName = esc(String(proposal.memberName || 'Membro'));
       const filmTitle = esc(String(proposal.filmTitle || 'Film'));
-      const proposedScore = esc(String(proposal.proposedScore ?? ''));
+      const proposedScore = esc(formatRatingDisplay(proposal.proposedScore));
       const status = 'pending';
       const previousScore = proposal.previousScore;
 
@@ -10276,7 +10276,7 @@ async function loadRatingProposalsAdminUi() {
                       Voto attuale
                     </div>
                     <div style="font-size:23px;font-weight:800;">
-                      ${esc(String(previousScore).replace('.', ','))}
+                     ${esc(formatRatingDisplay(previousScore))}
                     </div>
                   </div>
 
@@ -10309,7 +10309,7 @@ async function loadRatingProposalsAdminUi() {
             id="rating-admin-${proposalId}"
             type="text"
             inputmode="decimal"
-            value="${proposedScore.replace('.', ',')}"
+            value="${proposedScore}"
             style="width:100%;margin-bottom:10px;"
           >
 
@@ -10376,26 +10376,20 @@ async function updateRatingProposalAdminUi(proposalId) {
 
   if (!input) return;
 
-  const score = input.value.trim().replace(',', '.');
-  const numericScore = Number(score);
-  
-  if (
-    score === '' ||
-    !Number.isFinite(numericScore) ||
-    numericScore < 0 ||
-    numericScore > 10 ||
-    !/^(10|[0-9])(\.5)?$/.test(score)
-  ) {
-    alert('Inserisci un voto da 0 a 10, sono ammessi anche i più, i meno e i mezzi voti (es. 7,5).');
-    return;
-  }
+  const score = input.value.trim();
+const numericScore = parseRatingDisplayValue(score);
+
+if (numericScore === null) {
+  alert('Inserisci un voto da 0 a 10: intero, mezzo voto oppure con + o - (es. 7,5 oppure 7+).');
+  return;
+}
 
   const token = getManagementToken();
   
   try {
     await api(
       'updateRatingProposalAdmin',
-      [proposalId, score, token]
+      [proposalId, numericScore, token]
     );
 
     alert('Voto della proposta aggiornato.');
