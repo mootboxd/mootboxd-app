@@ -16742,13 +16742,20 @@ async function loadWatchedStatsAdminUi() {
 
   if (!container || !yearSelect) return;
 
-  // Popola il filtro con gli anni presenti nei film.
+    // Popola il filtro con gli anni delle discussioni.
   const currentYear = yearSelect.value || 'all';
 
   const years = [...new Set(
     (D && D.films ? D.films : [])
       .map(function(film) {
-        return String(film.year || '').trim();
+
+        const timestamp =
+          getClubFilmDiscussionDate(film);
+
+        return timestamp === null
+          ? null
+          : String(new Date(timestamp).getFullYear());
+
       })
       .filter(Boolean)
   )].sort(function(a, b) {
