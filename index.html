@@ -9212,6 +9212,7 @@ input {
         <option value="number">Risposta numerica</option>
         <option value="composite">Risposta composta</option>
         <option value="roulette">Estrazione dalla cronologia della ruota</option>
+        <option value="weeklyTheme">Scelta multipla dalla cronologia dei temi</option>
       </select>
 
       <div id="awardsBuilderCompositeArea" style="display:none;margin-top:12px;">
@@ -23353,6 +23354,30 @@ questionsBox.innerHTML = questions.map(function(q, index) {
     }).join('');
   }
 
+      else if (q.type === 'weeklyTheme') {
+    const selectedValues = Array.isArray(selected)
+      ? selected.map(String)
+      : [];
+
+    content = (status.weeklyThemes || []).map(function(theme) {
+      const checked =
+        selectedValues.indexOf(String(theme.id)) !== -1;
+
+      return '<label class="awards-option">' +
+        '<input type="checkbox" ' +
+        'name="awards-q-' + awardsEsc(q.id) + '" ' +
+        'data-awards-question="' + awardsEsc(q.id) + '" ' +
+        'value="' + awardsEsc(theme.id) + '"' +
+        (checked ? ' checked' : '') + '>' +
+        '<span>' + awardsEsc(theme.label) + '</span>' +
+        '</label>';
+    }).join('');
+
+    if (!content) {
+      content = '<p>Nessun tema settimanale disponibile.</p>';
+    }
+  }
+
         else if (
           q.type === 'select' ||
           q.type === 'member' ||
@@ -23448,7 +23473,11 @@ function collectAwardsAnswersUi() {
       return input.dataset.awardsQuestion === String(q.id);
     });
 
-    if (q.type === 'single' || q.type === 'multiple') {
+        if (
+      q.type === 'single' ||
+      q.type === 'multiple' ||
+      q.type === 'weeklyTheme'
+    ) {
       const checked = inputs
         .filter(function(input) {
           return input.checked;
@@ -23457,7 +23486,12 @@ function collectAwardsAnswersUi() {
           return input.value;
         });
 
-      if (q.type === 'multiple') {
+       if (
+        q.type === 'multiple' ||
+        q.type === 'weeklyTheme'
+      ) {
+        if (checked.length) answers[q.id] = checked;
+      } else if (checked.length) {
         if (checked.length) answers[q.id] = checked;
       } else if (checked.length) {
         answers[q.id] = checked[0];
@@ -24137,7 +24171,11 @@ function awardsCreateInitialQuestions() {
       'momenti',
       'momento_' + (index + 1),
       title,
-      index === 9 ? 'roulette' : 'text'
+      index === 7
+        ? 'weeklyTheme'
+        : index === 9
+          ? 'roulette'
+          : 'text'
     );
   });
 
