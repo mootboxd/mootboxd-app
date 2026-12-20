@@ -9173,6 +9173,19 @@ input {
 
       <h3 id="awardsBuilderFormTitle">Aggiungi una domanda</h3>
 
+            <div style="margin-top:16px;">
+        <label for="awardsBuilderQuestionSection">
+          Sezione della domanda
+        </label>
+
+        <select id="awardsBuilderQuestionSection">
+          <option value="film">FILM</option>
+          <option value="membri">MEMBRI</option>
+          <option value="momenti">MOMENTI</option>
+          <option value="pensieri">CONSIDERAZIONI e PROPOSITI</option>
+        </select>
+      </div>
+
       
       <div style="
         margin-top:16px;
@@ -23715,13 +23728,13 @@ function awardsBuilderRender() {
   }
 
   container.innerHTML = questions.map(function(q, index) {
-    const editing = awardsAdminEditingId === q.id;
-
     return `
       <div class="member" style="padding:12px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+
           <div style="flex:1;">
             <strong>${index + 1}. ${awardsEsc(q.title)}</strong>
+
             <div class="muted" style="font-size:12px;margin-top:5px;">
               ${awardsEsc(q.type || 'single')}
               ${q.required ? ' · Obbligatoria' : ' · Facoltativa'}
@@ -23729,14 +23742,29 @@ function awardsBuilderRender() {
           </div>
 
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
+
+            <button class="btn" type="button"
+              data-awards-move-up="${awardsEsc(q.id)}"
+              ${index === 0 ? 'disabled' : ''}>
+              ↑
+            </button>
+
+            <button class="btn" type="button"
+              data-awards-move-down="${awardsEsc(q.id)}"
+              ${index === questions.length - 1 ? 'disabled' : ''}>
+              ↓
+            </button>
+
             <button class="btn" type="button"
               data-awards-edit="${awardsEsc(q.id)}">
               Modifica
             </button>
+
             <button class="btn" type="button"
               data-awards-delete="${awardsEsc(q.id)}">
               Elimina
             </button>
+
           </div>
         </div>
       </div>
@@ -23754,12 +23782,73 @@ function awardsBuilderRender() {
       awardsBuilderDelete(button.dataset.awardsDelete);
     });
   });
+
+  container.querySelectorAll('[data-awards-move-up]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      awardsBuilderMove(
+        button.dataset.awardsMoveUp,
+        -1
+      );
+    });
+  });
+
+  container.querySelectorAll('[data-awards-move-down]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      awardsBuilderMove(
+        button.dataset.awardsMoveDown,
+        1
+      );
+    });
+  });
 }
 
+function awardsBuilderMove(id, direction) {
+  const section = document.getElementById(
+    'awardsBuilderSection'
+  ).value;
+
+  const sectionQuestions = awardsAdminQuestions.filter(function(q) {
+    return awardsBuilderGetSection(q) === section;
+  });
+
+  const currentIndex = sectionQuestions.findIndex(function(q) {
+    return String(q.id) === String(id);
+  });
+
+  const targetIndex = currentIndex + direction;
+
+  if (
+    currentIndex < 0 ||
+    targetIndex < 0 ||
+    targetIndex >= sectionQuestions.length
+  ) {
+    return;
+  }
+
+  const currentQuestion = sectionQuestions[currentIndex];
+  const targetQuestion = sectionQuestions[targetIndex];
+
+  const currentGlobalIndex = awardsAdminQuestions.indexOf(
+    currentQuestion
+  );
+
+  const targetGlobalIndex = awardsAdminQuestions.indexOf(
+    targetQuestion
+  );
+
+  awardsAdminQuestions[currentGlobalIndex] = targetQuestion;
+  awardsAdminQuestions[targetGlobalIndex] = currentQuestion;
+
+  awardsBuilderSyncJson();
+  awardsBuilderRender();
+}  
+  
 function awardsBuilderResetForm() {
   awardsAdminEditingId = null;
 
   document.getElementById('awardsBuilderQuestionTitle').value = '';
+  document.getElementById('awardsBuilderQuestionSection').value =
+  document.getElementById('awardsBuilderSection').value;
   document.getElementById('awardsBuilderQuestionType').value = 'select';
   document.getElementById('awardsBuilderQuestionRequired').checked = true;
   document.getElementById('awardsBuilderOptions').value = '';
@@ -23790,7 +23879,10 @@ function awardsBuilderEdit(id) {
 
   awardsAdminEditingId = question.id;
 
-  document.getElementById('awardsBuilderSection').value =
+    document.getElementById('awardsBuilderSection').value =
+    awardsBuilderGetSection(question);
+
+  document.getElementById('awardsBuilderQuestionSection').value =
     awardsBuilderGetSection(question);
 
   document.getElementById('awardsBuilderQuestionTitle').value =
@@ -23861,7 +23953,7 @@ function awardsBuilderSaveQuestion() {
   ).value;
 
   const section = document.getElementById(
-    'awardsBuilderSection'
+    'awardsBuilderQuestionSection'
   ).value;
 
   const required = document.getElementById(
