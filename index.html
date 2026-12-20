@@ -23339,8 +23339,40 @@ async function loadAwardsMemberUi() {
       }
       
     
-questionsBox.innerHTML = questions.map(function(q, index) {
-  const selected = awardsCurrentDraft[q.id];
+const awardsMemberSections = [
+  { id: 'film', title: 'FILM' },
+  { id: 'membri', title: 'MEMBRI' },
+  { id: 'momenti', title: 'MOMENTI' },
+  { id: 'pensieri', title: 'CONSIDERAZIONI / PROPOSTE' }
+];
+
+let globalQuestionIndex = 0;
+
+questionsBox.innerHTML = awardsMemberSections.map(function(section) {
+  const sectionQuestions = questions.filter(function(q) {
+    return (q.section || 'film') === section.id;
+  });
+
+  if (!sectionQuestions.length) return '';
+
+  return `
+    <section class="awards-member-section"
+      style="margin-bottom:28px;">
+
+      <h2 style="
+        margin:24px 0 16px;
+        padding-bottom:10px;
+        border-bottom:2px solid var(--border-color,#444);
+        font-size:1.15em;
+        letter-spacing:0.06em;
+      ">
+        ${section.title}
+      </h2>
+
+      ${sectionQuestions.map(function(q, index) {
+        const selected = awardsCurrentDraft[q.id];
+        const questionNumber = ++globalQuestionIndex;
+        
 
   let content = '';
 
@@ -23444,14 +23476,18 @@ questionsBox.innerHTML = questions.map(function(q, index) {
         return '<div class="awards-question">' +
           '<div class="awards-question-title">' +
           '<span class="awards-question-number">DOMANDA ' +
-          String(index + 1).padStart(2, '0') +
+          String(questionNumber).padStart(2, '0') +
           ' / ' + questions.length + '</span>' +
           awardsEsc(q.title) +
           (q.required ? ' *' : '') +
           '</div>' +
           '<div>' + content + '</div>' +
           '</div>';
-      }).join('');
+      }).join('')}
+
+    </section>
+  `;
+}).join('');
 
 
     if (actions) actions.style.display = 'flex';
