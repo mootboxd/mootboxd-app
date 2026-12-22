@@ -23389,7 +23389,7 @@ questionsBox.innerHTML = awardsMemberSections.map(function(section) {
         ? 'checkbox'
         : 'radio';
 
-      return '<label class="awards-option">' +
+      return '<div class="awards-question" style="margin-bottom:14px;">' +
         '<input type="' + inputType +
         '" name="awards-q-' + awardsEsc(q.id) +
         '" data-awards-question="' + awardsEsc(q.id) +
