@@ -24487,20 +24487,34 @@ async function loadAwardsAdminResults() {
     ]);
 
     // Recupera le sorgenti delle domande dinamiche.
-    const dynamicSources = await Promise.all([
+        const dynamicSources = await Promise.all([
       api('getAdminThemeWeeks', [awardsAdminToken()]),
-      api('getRouletteHistory', [])
+      api('getRouletteHistory', []),
+      api('getThemeHistory', [])
     ]);
 
+    const allThemeWeeks = []
+      .concat(
+        Array.isArray(dynamicSources[0])
+          ? dynamicSources[0]
+          : []
+      )
+      .concat(
+        Array.isArray(dynamicSources[2])
+          ? dynamicSources[2]
+          : []
+      );
+
     const weeklyThemeLabels = new Map(
-      (Array.isArray(dynamicSources[0]) ? dynamicSources[0] : [])
-        .map(function(item) {
-          return [
-            String(item.id),
-            String(item.nome || item.id) +
-              (item.dataInizio ? ' (' + item.dataInizio + ')' : '')
-          ];
-        })
+      allThemeWeeks.map(function(item) {
+        return [
+          String(item.id),
+          String(item.nome || item.id) +
+            (item.dataInizio
+              ? ' (' + item.dataInizio + ')'
+              : '')
+        ];
+      })
     );
 
     const rouletteLabels = new Map(
