@@ -9354,14 +9354,58 @@ input {
       <strong id="awardsAdminVoteCount">—</strong>
     </p>
 
-    <div
+        <div
       id="awardsAdminMessage"
       class="muted"
       role="status"
     ></div>
 
   </div>
-</div>  
+
+  <div class="admin-section" style="margin-top:20px;">
+
+    <h3>RISULTATI AWARDS</h3>
+
+    <p class="muted">
+      Risultati dei voti definitivi dell'edizione selezionata.
+      Questa sezione è visibile esclusivamente agli amministratori.
+    </p>
+
+    <div class="form-group">
+      <label for="awardsAdminResultsEdition">
+        Edizione
+      </label>
+
+      <input
+        type="text"
+        id="awardsAdminResultsEdition"
+        placeholder="Es. 2026"
+      >
+    </div>
+
+    <button
+      type="button"
+      class="btn"
+      onclick="loadAwardsAdminResults()"
+    >
+      Carica risultati
+    </button>
+
+    <div
+      id="awardsAdminResultsMessage"
+      class="muted"
+      role="status"
+      style="margin-top:10px;"
+    ></div>
+
+    <div
+      id="awardsAdminResultsContent"
+      style="margin-top:16px;"
+    ></div>
+
+  </div>
+
+</div>
 
 </section>
 
@@ -24389,6 +24433,223 @@ async function loadAwardsAdminUi() {
     }
   }
 }
+
+function awardsFormatResultValue(value) {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(awardsFormatResultValue).join(', ');
+  }
+
+  if (typeof value === 'object') {
+    return Object.keys(value).map(function(key) {
+      return key + ': ' + awardsFormatResultValue(value[key]);
+    }).join(' · ');
+  }
+
+  return String(value);
+}
+
+
+async function loadAwardsAdminResults() {
+  const editionInput = document.getElementById(
+    'awardsAdminResultsEdition'
+  );
+  const message = document.getElementById(
+    'awardsAdminResultsMessage'
+  );
+  const content = document.getElementById(
+    'awardsAdminResultsContent'
+  );
+
+  const edition = editionInput.value.trim();
+
+  content.innerHTML = '';
+
+  if (!edition) {
+    message.textContent = 'Inserisci un’edizione.';
+    message.style.color = '#e88';
+    return;
+  }
+
+  message.style.color = '';
+  message.textContent = 'Caricamento risultati...';
+
+  try {
+    const data = await api('getAwardsAdminResults', [
+      awardsAdminToken(),
+      edition
+    ]);
+
+    const questions = Array.isArray(data.questions)
+      ? data.questions
+      : [];
+
+    const votes = Array.isArray(data.votes)
+      ? data.votes
+      : [];
+
+    const sections = [
+      { id: 'film', label: 'FILM' },
+      { id: 'members', label: 'MEMBRI' },
+      { id: 'moments', label: 'MOMENTI' },
+      { id: 'considerations', label: 'CONSIDERAZIONI / PROPOSTE' }
+    ];
+
+    let html = '';
+
+    html += '<p><strong>Edizione:</strong> ' +
+      awardsEsc(edition) + '</p>';
+
+    html += '<p><strong>Voti definitivi:</strong> ' +
+      votes.length + '</p>';
+
+    if (!votes.length) {
+      content.innerHTML = html +
+        '<p class="muted">Nessun voto definitivo per questa edizione.</p>';
+
+      message.textContent = 'Risultati caricati.';
+      return;
+    }
+
+    sections.forEach(function(section) {
+      const sectionQuestions = questions.filter(function(q) {
+        return String(q.section || 'film') === section.id;
+      });
+
+      if (!sectionQuestions.length) return;
+
+      html += '<div class="list" style="margin-top:18px;">';
+      html += '<h3>' + awardsEsc(section.label) + '</h3>';
+
+      sectionQuestions.forEach(function(question) {
+        const questionId = String(question.id);
+        const title = question.title || questionId;
+        const type = String(question.type || '');
+
+        const answers = votes.map(function(vote) {
+          const value = vote.answers
+            ? vote.answers[questionId]
+            : undefined;
+
+          return value;
+        }).filter(function(value) {
+          return value !== undefined &&
+            value !== null &&
+            value !== '' &&
+            !(Array.isArray(value) && value.length === 0);
+        });
+
+        html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color, #444);">';
+        html += '<h4>' + awardsEsc(title) + '</h4>';
+        html += '<p class="muted">Risposte ricevute: ' +
+          answers.length + ' su ' + votes.length + '</p>';
+
+        if (!answers.length) {
+          html += '<p class="muted">Nessuna risposta.</p>';
+          html += '</div>';
+          return;
+        }
+
+        // Domande aperte e risposte composte:
+        // mostriamo ogni risposta individualmente.
+        if (
+          ['text', 'textarea', 'composite'].includes(type) ||
+          answers.some(function(value) {
+            return typeof value === 'object' &&
+              !Array.isArray(value);
+          })
+        ) {
+          html += '<ol>';
+
+          answers.forEach(function(value) {
+            html += '<li style="margin-bottom:8px;">' +
+              awardsEsc(awardsFormatResultValue(value)) +
+              '</li>';
+          });
+
+          html += '</ol>';
+          html += '</div>';
+          return;
+        }
+
+        // Per le domande a scelta multipla contiamo
+        // ogni opzione selezionata.
+        const counts = {};
+
+        answers.forEach(function(value) {
+          const values = Array.isArray(value) ? value : [value];
+
+          values.forEach(function(item) {
+            const key = String(item);
+
+            counts[key] = (counts[key] || 0) + 1;
+          });
+        });
+
+        const options = Array.isArray(question.options)
+          ? question.options
+          : [];
+
+        const rows = Object.keys(counts).map(function(key) {
+          const option = options.find(function(item) {
+            return String(item.id) === key;
+          });
+
+          return {
+            key: key,
+            label: option
+              ? (option.label || key)
+              : key,
+            count: counts[key]
+          };
+        });
+
+        rows.sort(function(a, b) {
+          return b.count - a.count;
+        });
+
+        const totalSelections = rows.reduce(function(sum, row) {
+          return sum + row.count;
+        }, 0);
+
+        html += '<ol>';
+
+        rows.forEach(function(row) {
+          const percentage = totalSelections
+            ? (row.count / totalSelections * 100)
+            : 0;
+
+          html += '<li style="margin-bottom:8px;">';
+          html += '<strong>' + awardsEsc(row.label) + '</strong>';
+          html += ' — ' + row.count + ' preferenze';
+          html += ' (' + percentage.toFixed(1) + '%)';
+          html += '</li>';
+        });
+
+        html += '</ol>';
+
+        html += '<p class="muted" style="font-size:12px;">';
+        html += 'Percentuali calcolate sul totale delle preferenze ';
+        html += 'espresse per questa domanda.';
+        html += '</p>';
+
+        html += '</div>';
+      });
+
+      html += '</div>';
+    });
+
+    content.innerHTML = html;
+    message.textContent = 'Risultati caricati.';
+
+  } catch (error) {
+    message.style.color = '#e88';
+    message.textContent = error.message || String(error);
+  }
+}  
 
 
 async function saveAwardsAdminUi() {
