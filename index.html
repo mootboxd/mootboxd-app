@@ -24487,8 +24487,8 @@ async function loadAwardsAdminResults() {
     ]);
 
     // Recupera le sorgenti delle domande dinamiche.
-    const dynamicSources = await Promise.all([
-      api('getWeeklyThemes', []),
+     const dynamicSources = await Promise.all([
+      api('getAdminThemeWeeks', [awardsAdminToken()]),
       api('getRouletteHistory', [])
     ]);
 
@@ -24557,6 +24557,10 @@ async function loadAwardsAdminResults() {
           ? field.source
           : question.source || ''
       ).toLowerCase();
+
+      if (question.type === 'member') {
+        return memberLabels.get(key) || key;
+      }    
 
       if (question.type === 'weeklyTheme') {
         return weeklyThemeLabels.get(key) || key;
