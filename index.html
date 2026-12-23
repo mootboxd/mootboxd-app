@@ -24400,6 +24400,9 @@ async function loadAwardsAdminUi() {
     document.getElementById('awardsAdminEdition').value =
       config.activeEdition || '';
 
+    document.getElementById('awardsAdminResultsEdition').value =
+      config.activeEdition || '';
+
     document.getElementById('awardsAdminVotingOpen').checked =
       !!config.votingOpen;
 
@@ -24492,11 +24495,11 @@ async function loadAwardsAdminResults() {
       : [];
 
     const sections = [
-      { id: 'film', label: 'FILM' },
-      { id: 'members', label: 'MEMBRI' },
-      { id: 'moments', label: 'MOMENTI' },
-      { id: 'considerations', label: 'CONSIDERAZIONI / PROPOSTE' }
-    ];
+  { id: 'film', label: 'FILM' },
+  { id: 'membri', label: 'MEMBRI' },
+  { id: 'momenti', label: 'MOMENTI' },
+  { id: 'pensieri', label: 'PENSIERI E PROPOSITI' }
+];
 
     let html = '';
 
