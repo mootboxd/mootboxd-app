@@ -24494,6 +24494,105 @@ async function loadAwardsAdminResults() {
       ? data.votes
       : [];
 
+        // Dizionari per convertire gli ID in nomi leggibili.
+    const filmLabels = new Map(
+      (D && Array.isArray(D.films) ? D.films : [])
+        .map(function(film) {
+          return [
+            String(film.id),
+            String(film.title || film.name || film.id) +
+              (film.year ? ' (' + film.year + ')' : '')
+          ];
+        })
+    );
+
+    const memberLabels = new Map(
+      (D && Array.isArray(D.members) ? D.members : [])
+        .map(function(member) {
+          return [
+            String(member.id),
+            String(member.name || member.id)
+          ];
+        })
+    );
+
+        function getAwardsResultLabel(question, value, field) {
+      const key = String(value);
+
+      const source = String(
+        field && field.source
+          ? field.source
+          : question.source || ''
+      ).toLowerCase();
+
+      if (
+        question.type === 'member' ||
+        source === 'members' ||
+        source === 'member'
+      ) {
+        return memberLabels.get(key) || key;
+      }
+
+      if (
+        source === 'films' ||
+        source === 'film'
+      ) {
+        return filmLabels.get(key) || key;
+      }
+
+      const options = Array.isArray(question.options)
+        ? question.options
+        : [];
+
+      const option = options.find(function(item) {
+        return String(item.id) === key;
+      });
+
+      return option
+        ? (option.label || key)
+        : key;
+    }
+
+    function formatAwardsResultAnswer(question, value) {
+      if (
+        value === null ||
+        value === undefined ||
+        value === ''
+      ) {
+        return '';
+      }
+
+      if (Array.isArray(value)) {
+        return value.map(function(item) {
+          return formatAwardsResultAnswer(question, item);
+        }).join(', ');
+      }
+
+      if (typeof value === 'object') {
+        const fields = Array.isArray(question.fields)
+          ? question.fields
+          : [];
+
+        return Object.keys(value).map(function(fieldId) {
+          const field = fields.find(function(item) {
+            return String(item.id) === String(fieldId);
+          });
+
+          const fieldLabel = field
+            ? (field.label || field.title || fieldId)
+            : fieldId;
+
+          const fieldValue = field
+            ? getAwardsResultLabel(question, value[fieldId], field)
+            : awardsFormatResultValue(value[fieldId]);
+
+          return fieldLabel + ': ' + fieldValue;
+        }).join(' · ');
+      }
+
+      return getAwardsResultLabel(question, value);
+    }
+
     const sections = [
   { id: 'film', label: 'FILM' },
   { id: 'membri', label: 'MEMBRI' },
@@ -24569,7 +24668,9 @@ async function loadAwardsAdminResults() {
 
           answers.forEach(function(value) {
             html += '<li style="margin-bottom:8px;">' +
-              awardsEsc(awardsFormatResultValue(value)) +
+              awardsEsc(
+                formatAwardsResultAnswer(question, value)
+              ) +
               '</li>';
           });
 
@@ -24597,15 +24698,9 @@ async function loadAwardsAdminResults() {
           : [];
 
         const rows = Object.keys(counts).map(function(key) {
-          const option = options.find(function(item) {
-            return String(item.id) === key;
-          });
-
           return {
             key: key,
-            label: option
-              ? (option.label || key)
-              : key,
+            label: getAwardsResultLabel(question, key),
             count: counts[key]
           };
         });
