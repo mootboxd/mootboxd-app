@@ -24481,10 +24481,43 @@ async function loadAwardsAdminResults() {
   message.textContent = 'Caricamento risultati...';
 
   try {
-    const data = await api('getAwardsAdminResults', [
+        const data = await api('getAwardsAdminResults', [
       awardsAdminToken(),
       edition
     ]);
+
+    // Recupera le sorgenti delle domande dinamiche.
+    const dynamicSources = await Promise.all([
+      api('getWeeklyThemes', []),
+      api('getRouletteHistory', [])
+    ]);
+
+    const weeklyThemeLabels = new Map(
+      (Array.isArray(dynamicSources[0]) ? dynamicSources[0] : [])
+        .map(function(item) {
+          return [
+            String(item.id),
+            String(item.nome || item.id) +
+              (item.dataInizio ? ' (' + item.dataInizio + ')' : '')
+          ];
+        })
+    );
+
+    const rouletteLabels = new Map(
+      (Array.isArray(dynamicSources[1]) ? dynamicSources[1] : [])
+        .filter(function(item) {
+          return !item.annullata;
+        })
+        .map(function(item) {
+          return [
+            String(item.riga),
+            String(item.data || '') + ' — ' +
+              [item.film1, item.film2, item.film3]
+                .filter(Boolean)
+                .join(' / ')
+          ];
+        })
+    );
 
     const questions = Array.isArray(data.questions)
       ? data.questions
@@ -24525,15 +24558,16 @@ async function loadAwardsAdminResults() {
           : question.source || ''
       ).toLowerCase();
 
-      if (
-        question.type === 'member' ||
-        source === 'members' ||
-        source === 'member'
-      ) {
-        return memberLabels.get(key) || key;
+      if (question.type === 'weeklyTheme') {
+        return weeklyThemeLabels.get(key) || key;
+      }
+
+      if (question.type === 'roulette') {
+        return rouletteLabels.get(key) || key;
       }
 
       if (
+        question.type === 'select' ||
         source === 'films' ||
         source === 'film'
       ) {
