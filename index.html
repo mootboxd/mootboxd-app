@@ -24487,7 +24487,7 @@ async function loadAwardsAdminResults() {
     ]);
 
     // Recupera le sorgenti delle domande dinamiche.
-     const dynamicSources = await Promise.all([
+    const dynamicSources = await Promise.all([
       api('getAdminThemeWeeks', [awardsAdminToken()]),
       api('getRouletteHistory', [])
     ]);
